@@ -16,7 +16,7 @@ const github = 'https://github.com/doudou0308';
 export const projectsData: Project[] = [
   {
     id: 'exammind',
-    name: 'ExamMind Studio 知衡',
+    name: 'ExamMind Studio',
     description: '题库与在线考试工作台，支持 DeepSeek 辅助出题、智能组卷、错题分析和学习周报。',
     category: '学习应用',
     githubUrl: github + '/ExamMind_Studio',

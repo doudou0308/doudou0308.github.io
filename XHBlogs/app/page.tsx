@@ -56,7 +56,7 @@ export default function Home() {
 
           <section aria-labelledby="featured-projects">
             <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-              <h2 id="featured-projects" className="text-2xl font-black text-slate-950 sm:text-3xl dark:text-white">代表项目</h2>
+              <h2 id="featured-projects" className="text-2xl font-black text-slate-950 sm:text-3xl dark:text-white">开源仓库</h2>
               <Link href="/projects" className="inline-flex items-center gap-1 text-sm font-bold text-indigo-700 hover:underline dark:text-indigo-300">
                 全部项目 <ArrowRight aria-hidden="true" size={16} />
               </Link>
