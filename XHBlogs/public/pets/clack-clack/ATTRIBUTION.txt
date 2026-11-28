@@ -1,0 +1,5 @@
+Clack Clack by Chingyim
+Original animation: https://github.com/Chingyim/Clack-Clack/blob/b1edb4c019614af1b5776cb133df0945566ede50/typing.gif
+
+The blog uses a WebP version of the original typing animation and a still
+from its first frame. The MIT license notice is in LICENSE.txt.

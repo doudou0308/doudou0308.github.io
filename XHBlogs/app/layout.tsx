@@ -86,6 +86,14 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
                   <a className="underline" href="https://github.com/heiehiehi/XinghuisamaBlogs">XHBlogs · heiehiehi</a>
                   {' · '}
                   <a className="underline" href="https://creativecommons.org/licenses/by-nc/4.0/">CC BY-NC 4.0</a>
+                  {petSelection.activePet === 'clack-clack' && (
+                    <>
+                      {' · '}
+                      <a className="underline" href="https://github.com/Chingyim/Clack-Clack">Clack Clack · Chingyim</a>
+                      {' '}
+                      <a className="underline" href="/pets/clack-clack/LICENSE.txt">MIT</a>
+                    </>
+                  )}
                 </footer>
               </div>
 

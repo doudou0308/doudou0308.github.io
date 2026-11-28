@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, type FormEvent, type PointerEvent } from 'react';
 import { requestPetReply } from '../lib/petChat';
 import BigFishAnimation from './BigFishAnimation';
+import ClackClackAnimation from './ClackClackAnimation';
 import coalSprite from './CoalSprite.module.css';
 
 type Position = { x: number; y: number };
@@ -168,12 +169,19 @@ export default function SitePet({ preferences, chatEnabled = true }: { preferenc
   const placement = position.y >= 0.5 ? 'bottom-full mb-2' : 'top-full mt-2';
   const panelPosition = { left: position.x * 100 + '%', transform: 'translateX(' + (-position.x * 100) + '%)' };
   const isCoal = preferences.activePet === 'coal';
-  const petName = isCoal ? '煤球' : '大肥鱼';
+  const isClackClack = preferences.activePet === 'clack-clack';
+  const petName = isClackClack ? 'Clack Clack 猫咪' : isCoal ? '煤球' : '大肥鱼';
+  const petVariant = isClackClack ? 'clack-clack' : isCoal ? 'coal' : 'big-fish';
+  const petLabel = isClackClack ? '点击让 Clack Clack 猫咪敲键盘，也可以拖动' : '摸摸' + petName + '，也可以拖动';
+  const compact = isCoal || isClackClack;
   const size = preferences.bigFishSize === 'regular' || preferences.bigFishSize === 'extra-large' ? preferences.bigFishSize : 'large';
+
+  const dimensions = isClackClack ? 'h-36 w-36 md:h-40 md:w-40'
+    : isCoal ? 'h-28 w-32 md:h-32 md:w-36' : fishSizes[size];
 
   return (
     <div ref={region} className="pointer-events-none fixed inset-4 z-40">
-      <div ref={pet} data-site-pet={isCoal ? 'coal' : 'big-fish'} className={'pointer-events-auto absolute max-h-full max-w-full ' + (isCoal ? 'h-28 w-32 md:h-32 md:w-36' : fishSizes[size])}
+      <div ref={pet} data-site-pet={petVariant} className={'pointer-events-auto absolute max-h-full max-w-full ' + dimensions}
         style={{ left: position.x * 100 + '%', top: position.y * 100 + '%', transform: 'translate(' + (-position.x * 100) + '%,' + (-position.y * 100) + '%)' }}>
         {panel === 'chat' && (
           <form id="big-fish-chat" onSubmit={send} className={panelStyle + ' ' + placement} style={panelPosition}>
@@ -216,17 +224,17 @@ export default function SitePet({ preferences, chatEnabled = true }: { preferenc
         {(chatEnabled || preferences.todoEnabled) && (
           <div role="group" aria-label={petName + '快捷操作'}
             className={'absolute z-10 flex flex-col gap-0.5 rounded-full border border-white/70 bg-white/85 p-1 shadow-lg shadow-slate-950/10 backdrop-blur-md dark:border-white/15 dark:bg-slate-900/75 '
-              + (isCoal ? 'right-0 top-0' : 'right-[5%] top-1/2 -translate-y-1/2')}>
+              + (compact ? 'right-0 top-0' : 'right-[5%] top-1/2 -translate-y-1/2')}>
             {chatEnabled && <PetAction kind="chat" expanded={panel === 'chat'} onClick={() => togglePanel('chat')} />}
             {preferences.todoEnabled && <PetAction kind="todo" expanded={panel === 'todo'} onClick={() => togglePanel('todo')} />}
           </div>
         )}
-        <button type="button" aria-label={'摸摸' + petName + '，也可以拖动'} title={'按住' + petName + '可以拖动'}
+        <button type="button" aria-label={petLabel} title={petLabel}
           onPointerDown={startDrag} onPointerMove={moveDrag} onPointerUp={finishDrag}
           onPointerCancel={finishDrag} onLostPointerCapture={finishDrag}
           onClick={event => { if (event.detail === 0 || !moved.current) setReaction(previous => previous + 1); }}
           className="grid h-full w-full touch-none select-none place-items-center overflow-hidden rounded-2xl cursor-grab active:cursor-grabbing focus-visible:outline-2 focus-visible:outline-indigo-500">
-          {isCoal
+          {isClackClack ? <ClackClackAnimation reaction={reaction} /> : isCoal
             ? <span key={reaction} aria-hidden="true" className={coalSprite.sprite + (reaction ? ' ' + coalSprite.reacting : '')} />
             : <BigFishAnimation reaction={reaction} enlarged={size !== 'regular'} />}
         </button>
