@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ .Title }} · {{ .Site.Title }}</title>
+<style>
+  body{max-width:760px;margin:0 auto;padding:40px 22px;font-family:-apple-system,"Noto Sans SC",sans-serif;
+       background:#fafaf9;color:#1c1917;line-height:1.8}
+  h1{font-size:28px;margin:0 0 6px}
+  .date{color:#a8a29e;font-size:13px;margin-bottom:30px;display:block}
+  pre{background:#1c1917;color:#e7e5e4;padding:14px;border-radius:8px;overflow-x:auto;font-size:13px}
+  code{background:#e7e5e4;padding:2px 6px;border-radius:4px;font-size:14px}
+  pre code{background:none;padding:0}
+  a{color:#0f766e}
+  .back{display:inline-block;margin-top:40px;font-size:14px}
+</style>
+</head>
+<body>
+  <h1>{{ .Title }}</h1>
+  <span class="date">{{ .Date.Format "2006-01-02" }}</span>
+  {{ .Content }}
+  <a class="back" href="/">← 返回首页</a>
+</body>
+</html>

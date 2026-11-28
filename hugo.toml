@@ -1,0 +1,12 @@
+baseURL = "http://localhost:8081/"
+languageCode = "zh-cn"
+title = "doudou 的博客"
+theme = ""
+
+[params]
+  description = "跑在 OPPO R9s 上的静态博客"
+
+[markup]
+  [markup.goldmark]
+    [markup.goldmark.renderer]
+      unsafe = true
