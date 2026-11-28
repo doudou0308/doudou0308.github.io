@@ -13,7 +13,6 @@ export default function ProfileCard() {
           <h1 id="profile-title" className="max-w-2xl text-4xl font-black leading-tight tracking-tight text-slate-950 sm:text-5xl dark:text-white">
             你好，我是 Asympt
           </h1>
-          <p className="mt-4 max-w-xl text-base leading-8 text-slate-700 dark:text-slate-200">{siteConfig.bio}</p>
           <div className="mt-6 flex flex-wrap gap-3 text-sm font-bold">
             <Link href="/projects" className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-indigo-700 px-4 text-white transition-colors hover:bg-indigo-800 dark:bg-indigo-300 dark:text-slate-950 dark:hover:bg-indigo-200">
               浏览项目 <ArrowRight aria-hidden="true" size={16} />

@@ -9,7 +9,7 @@ import ClickEffect from "../components/ClickEffect";
 import BackgroundSlider from "../components/BackgroundSlider";
 import GlobalToolbox from "../components/GlobalToolbox";
 import SplashScreen from "../components/SplashScreen";
-import BigFishPet from '../components/BigFishPet';
+import SitePet from '../components/SitePet';
 import petSelection from '../data/petSelection.json';
 
 import MobileBackButton from '../components/MobileBackButton';
@@ -112,7 +112,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
             `}} />
           </MusicProvider>
 
-          <BigFishPet preferences={petSelection} chatEnabled={false} />
+          <SitePet preferences={petSelection} chatEnabled={false} />
 
         </ThemeProvider>
       </body>

@@ -1,0 +1,33 @@
+.sprite {
+  width: 6.5rem;
+  aspect-ratio: 1;
+  background: url('/siamese-cat.png') no-repeat 0 0 / 300% 300%;
+  image-rendering: pixelated;
+  filter: drop-shadow(0 8px 10px rgb(15 23 42 / 0.4));
+  animation: idle 1.2s steps(1, end) infinite;
+}
+
+.reacting {
+  animation: pet 550ms steps(1, end), idle 1.2s steps(1, end) 550ms infinite;
+}
+
+@keyframes idle {
+  0% { background-position: 0 0; }
+  33.33% { background-position: 50% 0; }
+  66.66% { background-position: 100% 0; }
+}
+
+@keyframes pet {
+  0% { background-position: 0 50%; }
+  50% { background-position: 50% 50%; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sprite {
+    animation: none;
+  }
+
+  .reacting {
+    background-position: 0 50%;
+  }
+}

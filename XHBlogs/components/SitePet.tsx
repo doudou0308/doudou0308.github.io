@@ -3,16 +3,18 @@
 import { useEffect, useRef, useState, type FormEvent, type PointerEvent } from 'react';
 import { requestPetReply } from '../lib/petChat';
 import BigFishAnimation from './BigFishAnimation';
+import coalSprite from './CoalSprite.module.css';
 
 type Position = { x: number; y: number };
 type Todo = { id: string; text: string; done: boolean };
-type Preferences = { todoEnabled?: boolean; whisperEnabled?: boolean; whisperMinutes?: number; bigFishSize?: string };
+type Preferences = { activePet?: string; todoEnabled?: boolean; whisperEnabled?: boolean; whisperMinutes?: number; bigFishSize?: string };
 const fishSizes = {
   regular: 'h-44 w-44 md:h-60 md:w-60',
   large: 'h-56 w-56 md:h-80 md:w-80',
   'extra-large': 'h-64 w-64 md:h-96 md:w-96',
 };
 const initialPosition = { x: 1, y: 1 };
+// Keep the existing keys so a change of pet preserves the saved position and todos.
 const positionKey = 'xhblogs:big-fish:position';
 const todosKey = 'xhblogs:big-fish:todos';
 const whispers = ['累了就歇一会儿吧。', '咕噜咕噜，记得喝水！', '慢慢来，今天也有进展。', '我就在这里陪你。'];
@@ -51,7 +53,7 @@ function saveLocal(key: string, value: unknown) {
   try { localStorage.setItem(key, JSON.stringify(value)); } catch { /* Keep the current session usable. */ }
 }
 
-export default function BigFishPet({ preferences, chatEnabled = true }: { preferences: Preferences; chatEnabled?: boolean }) {
+export default function SitePet({ preferences, chatEnabled = true }: { preferences: Preferences; chatEnabled?: boolean }) {
   const [reaction, setReaction] = useState(0);
   const [panel, setPanel] = useState<'chat' | 'todo' | null>(null);
   const [message, setMessage] = useState('');
@@ -165,15 +167,17 @@ export default function BigFishPet({ preferences, chatEnabled = true }: { prefer
 
   const placement = position.y >= 0.5 ? 'bottom-full mb-2' : 'top-full mt-2';
   const panelPosition = { left: position.x * 100 + '%', transform: 'translateX(' + (-position.x * 100) + '%)' };
+  const isCoal = preferences.activePet === 'coal';
+  const petName = isCoal ? '煤球' : '大肥鱼';
   const size = preferences.bigFishSize === 'regular' || preferences.bigFishSize === 'extra-large' ? preferences.bigFishSize : 'large';
 
   return (
     <div ref={region} className="pointer-events-none fixed inset-4 z-40">
-      <div ref={pet} data-site-pet="big-fish" className={'pointer-events-auto absolute max-h-full max-w-full ' + fishSizes[size]}
+      <div ref={pet} data-site-pet={isCoal ? 'coal' : 'big-fish'} className={'pointer-events-auto absolute max-h-full max-w-full ' + (isCoal ? 'h-28 w-32 md:h-32 md:w-36' : fishSizes[size])}
         style={{ left: position.x * 100 + '%', top: position.y * 100 + '%', transform: 'translate(' + (-position.x * 100) + '%,' + (-position.y * 100) + '%)' }}>
         {panel === 'chat' && (
           <form id="big-fish-chat" onSubmit={send} className={panelStyle + ' ' + placement} style={panelPosition}>
-            <label htmlFor="big-fish-message" className="mb-2 block text-sm font-bold">和大肥鱼聊天</label>
+            <label htmlFor="big-fish-message" className="mb-2 block text-sm font-bold">和{petName}聊天</label>
             <div className="flex gap-2">
               <input id="big-fish-message" value={message} onChange={event => setMessage(event.target.value)}
                 placeholder="说点什么…" maxLength={1000} disabled={sending} autoFocus className={inputStyle} />
@@ -209,17 +213,22 @@ export default function BigFishPet({ preferences, chatEnabled = true }: { prefer
         {preferences.whisperEnabled && !panel && !dragging && whisper && (
           <p role="status" className={panelStyle + ' pointer-events-none text-sm ' + placement} style={panelPosition}>{whisper}</p>
         )}
-        <div role="group" aria-label="大肥鱼快捷操作"
-          className="absolute right-[5%] top-1/2 z-10 flex -translate-y-1/2 flex-col gap-0.5 rounded-full border border-white/70 bg-white/85 p-1 shadow-lg shadow-slate-950/10 backdrop-blur-md dark:border-white/15 dark:bg-slate-900/75">
-          {chatEnabled && <PetAction kind="chat" expanded={panel === 'chat'} onClick={() => togglePanel('chat')} />}
-          {preferences.todoEnabled && <PetAction kind="todo" expanded={panel === 'todo'} onClick={() => togglePanel('todo')} />}
-        </div>
-        <button type="button" aria-label="摸摸大肥鱼，也可以拖动" title="按住大肥鱼可以拖动"
+        {(chatEnabled || preferences.todoEnabled) && (
+          <div role="group" aria-label={petName + '快捷操作'}
+            className={'absolute z-10 flex flex-col gap-0.5 rounded-full border border-white/70 bg-white/85 p-1 shadow-lg shadow-slate-950/10 backdrop-blur-md dark:border-white/15 dark:bg-slate-900/75 '
+              + (isCoal ? 'right-0 top-0' : 'right-[5%] top-1/2 -translate-y-1/2')}>
+            {chatEnabled && <PetAction kind="chat" expanded={panel === 'chat'} onClick={() => togglePanel('chat')} />}
+            {preferences.todoEnabled && <PetAction kind="todo" expanded={panel === 'todo'} onClick={() => togglePanel('todo')} />}
+          </div>
+        )}
+        <button type="button" aria-label={'摸摸' + petName + '，也可以拖动'} title={'按住' + petName + '可以拖动'}
           onPointerDown={startDrag} onPointerMove={moveDrag} onPointerUp={finishDrag}
           onPointerCancel={finishDrag} onLostPointerCapture={finishDrag}
           onClick={event => { if (event.detail === 0 || !moved.current) setReaction(previous => previous + 1); }}
           className="grid h-full w-full touch-none select-none place-items-center overflow-hidden rounded-2xl cursor-grab active:cursor-grabbing focus-visible:outline-2 focus-visible:outline-indigo-500">
-          <BigFishAnimation reaction={reaction} enlarged={size !== 'regular'} />
+          {isCoal
+            ? <span key={reaction} aria-hidden="true" className={coalSprite.sprite + (reaction ? ' ' + coalSprite.reacting : '')} />
+            : <BigFishAnimation reaction={reaction} enlarged={size !== 'regular'} />}
         </button>
       </div>
     </div>
