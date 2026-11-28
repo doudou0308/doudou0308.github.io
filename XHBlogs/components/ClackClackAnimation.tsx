@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef } from 'react';
 
 const still = '/pets/clack-clack/still.webp';
 const typing = '/pets/clack-clack/typing.webp';
@@ -20,13 +20,53 @@ function backgroundDistance(direction: 1 | -1) {
 }
 
 export default function ClackClackAnimation({ reaction }: { reaction: number }) {
-  const [finishedReaction, setFinishedReaction] = useState(0);
-  const isTyping = reaction > finishedReaction;
+  const image = useRef<HTMLImageElement>(null);
+  const clip = useRef<Promise<Blob> | null>(null);
 
   useEffect(() => {
-    if (reaction === 0) return;
-    const reset = window.setTimeout(() => setFinishedReaction(reaction), animationDuration);
-    return () => window.clearTimeout(reset);
+    const element = image.current;
+    if (!element || reaction === 0 || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+    let disposed = false;
+    let playbackUrl: string | undefined;
+    let resetTimer: number | undefined;
+
+    const stopPlayback = () => {
+      window.clearTimeout(resetTimer);
+      if (!playbackUrl) return;
+      element.src = still;
+      URL.revokeObjectURL(playbackUrl);
+      playbackUrl = undefined;
+    };
+
+    const onLoad = () => {
+      if (playbackUrl && element.currentSrc === playbackUrl) {
+        window.clearTimeout(resetTimer);
+        resetTimer = window.setTimeout(stopPlayback, animationDuration);
+      }
+    };
+
+    const download = clip.current ??= fetch(typing).then(response => {
+      if (!response.ok) throw new Error('Could not load the cat animation');
+      return response.blob();
+    });
+    download.then(blob => {
+      if (disposed) return;
+      // A new URL restarts the one-shot image without downloading it again.
+      playbackUrl = URL.createObjectURL(blob);
+      element.src = playbackUrl;
+    }).catch(() => {
+      if (clip.current === download) clip.current = null;
+    });
+
+    element.addEventListener('load', onLoad);
+    element.addEventListener('error', stopPlayback);
+    return () => {
+      disposed = true;
+      element.removeEventListener('load', onLoad);
+      element.removeEventListener('error', stopPlayback);
+      stopPlayback();
+    };
   }, [reaction]);
 
   return (
@@ -43,10 +83,11 @@ export default function ClackClackAnimation({ reaction }: { reaction: number }) 
           </filter>
         </defs>
       </svg>
-      <picture key={reaction} className="pointer-events-none block w-28 md:w-32">
+      <picture className="pointer-events-none block w-28 md:w-32">
         <source media="(prefers-reduced-motion: reduce)" srcSet={still} />
         <img
-          src={isTyping ? typing : still}
+          ref={image}
+          src={still}
           alt=""
           width={288}
           height={257}
