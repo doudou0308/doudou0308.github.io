@@ -1,0 +1,7 @@
+{
+  "activePet": "big-fish",
+  "todoEnabled": true,
+  "bigFishSize": "large",
+  "whisperEnabled": false,
+  "whisperMinutes": 5
+}
