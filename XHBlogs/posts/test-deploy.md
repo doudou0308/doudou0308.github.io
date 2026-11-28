@@ -1,6 +1,8 @@
 ---
 title: "部署链路测试"
 date: "2026-11-28T14:01:27+08:00"
+description: "记录从 Markdown 提交到 GitHub Pages 自动上线的验证过程。"
+tags: [GitHub Pages, GitHub Actions]
 ---
 
 这是一篇自动部署链路测试文章，创建于 **2026-11-28 14:01**。

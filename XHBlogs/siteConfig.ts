@@ -5,7 +5,7 @@ export const siteConfig = {
   title: "doudou 的博客",
   faviconUrl: "https://github.com/doudou0308.png?size=160",
   authorName: "doudou",
-  bio: "记录折腾手机服务器、代码和日常的过程。",
+  bio: "记录开发工具、Java Web 项目，以及用旧手机搭服务器的过程。",
 
   navTitle: "doudou",
 
