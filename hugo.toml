@@ -1,7 +1,6 @@
-baseURL = "http://localhost:8081/"
-languageCode = "zh-cn"
+baseURL = "https://doudou0308.github.io/"
 title = "doudou 的博客"
-theme = ""
+locale = "zh-CN"
 
 [params]
   description = "跑在 OPPO R9s 上的静态博客"
