@@ -1,0 +1,45 @@
+name: Prepare XHBlogs migration
+
+on:
+  push:
+    branches: [codex/xhblogs-pages]
+    paths: [.migration/xhblogs.patch.gz.b64, .github/workflows/prepare-xhblogs.yml]
+
+permissions:
+  contents: write
+
+jobs:
+  prepare:
+    runs-on: ubuntu-latest
+    env:
+      NEXT_TELEMETRY_DISABLED: '1'
+      TZ: Asia/Shanghai
+    steps:
+      - uses: actions/checkout@v6
+      - name: Import the pinned upstream snapshot
+        run: |
+          git init "$RUNNER_TEMP/xhblogs-upstream"
+          git -C "$RUNNER_TEMP/xhblogs-upstream" fetch --depth=1 https://github.com/heiehiehi/XinghuisamaBlogs.git a5d98c880af25e124d6b4c3130b2193efa90d923
+          git -C "$RUNNER_TEMP/xhblogs-upstream" archive FETCH_HEAD XHBlogs LICENSE | tar -x
+          base64 -d .migration/xhblogs.patch.gz.b64 | gzip -d > "$RUNNER_TEMP/xhblogs.patch"
+          git apply --check "$RUNNER_TEMP/xhblogs.patch"
+          git apply "$RUNNER_TEMP/xhblogs.patch"
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+      - name: Build and check the existing article URLs
+        working-directory: XHBlogs
+        run: |
+          npm ci --no-audit --no-fund
+          node --test lib/renderMarkdown.test.mjs
+          npm run build
+          test -s out/index.html
+          grep -q '在 OPPO R9s 上跑服务器' out/posts/hello/index.html
+          grep -q '部署链路测试' out/posts/test-deploy/index.html
+      - name: Save the verified sources on the migration branch
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -- XHBlogs LICENSE
+          git commit -m 'Import XHBlogs and migrate the existing blog posts'
+          git push origin HEAD:refs/heads/codex/xhblogs-pages
