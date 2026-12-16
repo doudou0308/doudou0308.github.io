@@ -18,6 +18,15 @@ export default function ProjectCard({ project }: { project: Project }) {
         <a href={project.githubUrl} aria-label={`查看 ${project.name} 的 GitHub 仓库`} className="inline-flex items-center gap-1 text-indigo-700 hover:underline dark:text-indigo-300">
           GitHub <ArrowUpRight aria-hidden="true" size={15} />
         </a>
+        {project.release && (
+          <a
+            href={project.release.url}
+            aria-label={`查看 ${project.name} ${project.release.version} 的发布说明与下载`}
+            className="text-indigo-700 hover:underline dark:text-indigo-300"
+          >
+            {project.release.version} 发布页
+          </a>
+        )}
         {project.guide && (
           <a href={project.guide.url} className="text-slate-700 hover:underline dark:text-slate-200">{project.guide.label}</a>
         )}

@@ -9,6 +9,7 @@ export type Project = {
   tags: string[];
   featured?: boolean;
   guide?: { label: string; url: string };
+  release?: { version: string; url: string };
 };
 
 const github = 'https://github.com/doudou0308';
@@ -36,12 +37,13 @@ export const projectsData: Project[] = [
   {
     id: 'agent-docker-tools',
     name: 'Agent Docker Tools',
-    description: '用 Docker Compose 管理本地样本分析环境，将 Ghidra、GhidraMCP 和常用分析工具放在一起。',
+    description: '用 Docker Compose 搭建本地样本分析环境，集成 Ghidra、GhidraMCP 和可选的 CTF 分析工具。离线报告镜像可在断网环境生成样本报告。',
     category: '开发工具',
     githubUrl: github + '/agent-docker-tools',
     tags: ['Docker Compose', 'Python', 'Ghidra', 'MCP'],
     featured: true,
     guide: { label: '核心版说明', url: github + '/agent-docker-tools/blob/master/docs/core-release.md' },
+    release: { version: 'v0.5.0', url: github + '/agent-docker-tools/releases/tag/v0.5.0' },
   },
   {
     id: 'ctf-wiki',
