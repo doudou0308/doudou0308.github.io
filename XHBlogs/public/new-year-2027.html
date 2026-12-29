@@ -1,0 +1,226 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>2027 新年倒计时 · 北京时间</title>
+  <style>
+    :root {
+      color: #fff6e3;
+      background: #090f20;
+      font-family: system-ui, "Microsoft YaHei", sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; }
+    canvas { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+    main {
+      position: relative;
+      display: grid;
+      min-height: 100svh;
+      place-items: center;
+      padding: 1rem;
+      text-align: center;
+      background: radial-gradient(ellipse at center, #0a1024b0, transparent 74%);
+    }
+    section { width: min(100%, 47rem); padding: 2.75rem 0; }
+    h1 { margin: 0; font-size: clamp(2rem, 7.4vw, 5rem); letter-spacing: .045em; }
+    time { display: block; margin-top: .85rem; color: #e0cbae; font-size: .93rem; letter-spacing: .06em; }
+    .countdown {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: clamp(.35rem, 2vw, 1rem);
+      margin: clamp(1.65rem, 5vw, 2.65rem) auto 1.4rem;
+    }
+    .countdown[hidden], button[hidden] { display: none; }
+    .unit {
+      padding: clamp(.7rem, 2.5vw, 1.15rem) 0;
+      border: 1px solid #e8bd773d;
+      border-radius: .65rem;
+      background: #10172ae8;
+    }
+    .unit span { display: block; }
+    .number { font-size: clamp(1.35rem, 6.6vw, 4rem); font-weight: 650; font-variant-numeric: tabular-nums; }
+    .unit span:last-child { margin-top: .25rem; color: #d9c3a7; font-size: .8rem; }
+    button {
+      margin-top: 1rem;
+      padding: .55rem .95rem;
+      border: 1px solid #e8bd7766;
+      border-radius: .45rem;
+      color: inherit;
+      background: #11192e;
+      cursor: pointer;
+      font: inherit;
+      font-size: .85rem;
+    }
+    button:focus-visible { outline: 2px solid #ffcf81; outline-offset: 3px; }
+  </style>
+</head>
+<body>
+  <canvas aria-hidden="true"></canvas>
+  <main>
+    <section aria-labelledby="heading">
+      <h1 id="heading">2027 新年倒计时</h1>
+      <time datetime="2027-01-01T00:00:00+08:00">北京时间 · 2027 年 1 月 1 日 00:00</time>
+      <div class="countdown" role="timer" aria-label="距离 2027 年">
+        <div class="unit"><span class="number">–</span><span>天</span></div>
+        <div class="unit"><span class="number">–</span><span>时</span></div>
+        <div class="unit"><span class="number">–</span><span>分</span></div>
+        <div class="unit"><span class="number">–</span><span>秒</span></div>
+      </div>
+      <noscript>开启 JavaScript 即可查看实时倒计时。</noscript>
+      <button type="button" id="motion" hidden>暂停烟花</button>
+    </section>
+  </main>
+
+  <script>
+    const target = Date.parse(document.querySelector("time").dateTime);
+    const heading = document.querySelector("#heading");
+    const countdown = document.querySelector(".countdown");
+    const digits = document.querySelectorAll(".number");
+    let celebrating = false;
+
+    function updateCountdown() {
+      const remaining = target - Date.now();
+      if (remaining <= 0) {
+        celebrating = true;
+        heading.textContent = "2027，新年快乐！";
+        countdown.hidden = true;
+        document.title = heading.textContent;
+        return;
+      }
+
+      const seconds = Math.ceil(remaining / 1000);
+      const values = [
+        Math.floor(seconds / 86400),
+        Math.floor(seconds / 3600) % 24,
+        Math.floor(seconds / 60) % 60,
+        seconds % 60
+      ];
+      digits.forEach((digit, index) => {
+        digit.textContent = String(values[index]).padStart(2, "0");
+      });
+      setTimeout(updateCountdown, remaining % 1000 || 1000);
+    }
+
+    updateCountdown();
+
+    const canvas = document.querySelector("canvas");
+    const sky = canvas.getContext("2d");
+    if (sky) {
+      const motionButton = document.querySelector("#motion");
+      const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
+      const colors = ["#ffc775", "#ff8495", "#7ee3ed", "#b8aeff"];
+      const particles = [];
+      let width, height, stars;
+      let paused = reducedMotion.matches;
+      let frame = 0;
+      let previousTime = 0;
+      let delay = 0;
+
+      function between(min, max) {
+        return min + Math.random() * (max - min);
+      }
+
+      function paintSky() {
+        const glow = sky.createLinearGradient(0, 0, width, height);
+        glow.addColorStop(0, "#0b152b");
+        glow.addColorStop(0.55, "#090f20");
+        glow.addColorStop(1, "#211629");
+        sky.fillStyle = glow;
+        sky.fillRect(0, 0, width, height);
+        for (const star of stars) {
+          sky.fillStyle = star.color;
+          sky.fillRect(star.x, star.y, star.size, star.size);
+        }
+      }
+
+      function resize() {
+        width = window.innerWidth;
+        height = window.innerHeight;
+        const ratio = Math.min(window.devicePixelRatio || 1, 2);
+        canvas.width = Math.round(width * ratio);
+        canvas.height = Math.round(height * ratio);
+        sky.setTransform(ratio, 0, 0, ratio, 0, 0);
+        stars = Array.from({ length: Math.min(140, Math.round(width / 7)) }, () => ({
+          x: between(0, width),
+          y: between(0, height),
+          size: between(0.6, 1.8),
+          color: Math.random() < 0.35 ? "#ffda9c68" : "#aac9ff45"
+        }));
+        paintSky();
+      }
+
+      function burst() {
+        const side = Math.random() < 0.5;
+        const x = width * (side ? between(0.08, 0.34) : between(0.66, 0.92));
+        const y = height * between(0.12, 0.69);
+        const color = colors[Math.floor(between(0, colors.length))];
+        const size = Math.max(0.6, Math.min(width, height) / 640);
+        const count = celebrating ? 58 : 40;
+        for (let i = 0; i < count; i++) {
+          const angle = between(0, Math.PI * 2);
+          const speed = between(22, 136) * size;
+          particles.push({
+            x, y, color,
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed,
+            age: 0,
+            life: between(0.7, 1.75)
+          });
+        }
+      }
+
+      function animate(time) {
+        const step = previousTime ? Math.min((time - previousTime) / 1000, 0.04) : 0;
+        previousTime = time;
+        delay -= step;
+        if (delay <= 0) {
+          burst();
+          delay = celebrating ? between(0.3, 0.65) : between(0.8, 1.6);
+        }
+
+        paintSky();
+        sky.lineCap = "round";
+        sky.lineWidth = 1.6;
+        for (let i = particles.length - 1; i >= 0; i--) {
+          const particle = particles[i];
+          particle.age += step;
+          if (particle.age >= particle.life) {
+            particles.splice(i, 1);
+            continue;
+          }
+
+          particle.x += particle.vx * step;
+          particle.y += particle.vy * step;
+          particle.vx *= Math.exp(-step * 1.25);
+          particle.vy = particle.vy * Math.exp(-step * 1.25) + 46 * step;
+          sky.strokeStyle = particle.color;
+          sky.globalAlpha = (1 - particle.age / particle.life) ** 1.5;
+          sky.beginPath();
+          sky.moveTo(particle.x - particle.vx * 0.055, particle.y - particle.vy * 0.055);
+          sky.lineTo(particle.x, particle.y);
+          sky.stroke();
+        }
+        sky.globalAlpha = 1;
+        frame = requestAnimationFrame(animate);
+      }
+
+      function setPaused(value) {
+        paused = value;
+        motionButton.textContent = paused ? "播放烟花" : "暂停烟花";
+        cancelAnimationFrame(frame);
+        previousTime = 0;
+        if (!paused) frame = requestAnimationFrame(animate);
+      }
+
+      resize();
+      addEventListener("resize", resize);
+      reducedMotion.addEventListener("change", event => setPaused(event.matches));
+      motionButton.addEventListener("click", () => setPaused(!paused));
+      motionButton.hidden = false;
+      setPaused(paused);
+    }
+  </script>
+</body>
+</html>
