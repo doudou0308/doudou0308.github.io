@@ -1,15 +1,15 @@
 <!doctype html>
-<html lang="zh-CN">
+<html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="dark">
-  <title>2027 新年倒计时 · 北京时间</title>
+  <title>Hello, 2027 · Beijing Time</title>
   <style>
     :root {
       color: #fff6e3;
       background: #090f20;
-      font-family: system-ui, "Microsoft YaHei", sans-serif;
+      font-family: system-ui, sans-serif;
     }
     * { box-sizing: border-box; }
     body { margin: 0; }
@@ -24,8 +24,8 @@
       background: radial-gradient(ellipse at center, #0a1024b0, transparent 74%);
     }
     section { width: min(100%, 47rem); padding: 2.75rem 0; }
-    h1 { margin: 0; font-size: clamp(2rem, 7.4vw, 5rem); letter-spacing: .045em; }
-    time { display: block; margin-top: .85rem; color: #e0cbae; font-size: .93rem; letter-spacing: .06em; }
+    h1 { margin: 0; font: italic 600 clamp(3rem, 10vw, 7rem)/1.05 Georgia, "Times New Roman", serif; letter-spacing: -.045em; }
+    time { display: block; margin-top: .85rem; color: #e0cbae; font-size: clamp(.75rem, 2.4vw, .93rem); letter-spacing: .04em; }
     .countdown {
       display: grid;
       grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -60,16 +60,16 @@
   <canvas aria-hidden="true"></canvas>
   <main>
     <section aria-labelledby="heading">
-      <h1 id="heading">2027 新年倒计时</h1>
-      <time datetime="2027-01-01T00:00:00+08:00">北京时间 · 2027 年 1 月 1 日 00:00</time>
-      <div class="countdown" role="timer" aria-label="距离 2027 年">
-        <div class="unit"><span class="number">–</span><span>天</span></div>
-        <div class="unit"><span class="number">–</span><span>时</span></div>
-        <div class="unit"><span class="number">–</span><span>分</span></div>
-        <div class="unit"><span class="number">–</span><span>秒</span></div>
+      <h1 id="heading">Hello, 2027</h1>
+      <time datetime="2027-01-01T00:00:00+08:00">January 1, 2027 · Midnight in Beijing (UTC+08:00)</time>
+      <div class="countdown" role="timer" aria-label="Time until 2027">
+        <div class="unit"><span class="number">–</span><span>Days</span></div>
+        <div class="unit"><span class="number">–</span><span>Hours</span></div>
+        <div class="unit"><span class="number">–</span><span>Minutes</span></div>
+        <div class="unit"><span class="number">–</span><span>Seconds</span></div>
       </div>
-      <noscript>开启 JavaScript 即可查看实时倒计时。</noscript>
-      <button type="button" id="motion" hidden>暂停烟花</button>
+      <noscript>Enable JavaScript to see the live countdown.</noscript>
+      <button type="button" id="motion" hidden>Pause fireworks</button>
     </section>
   </main>
 
@@ -84,7 +84,7 @@
       const remaining = target - Date.now();
       if (remaining <= 0) {
         celebrating = true;
-        heading.textContent = "2027，新年快乐！";
+        heading.textContent = "Happy New Year!";
         countdown.hidden = true;
         document.title = heading.textContent;
         return;
@@ -208,7 +208,7 @@
 
       function setPaused(value) {
         paused = value;
-        motionButton.textContent = paused ? "播放烟花" : "暂停烟花";
+        motionButton.textContent = paused ? "Play fireworks" : "Pause fireworks";
         cancelAnimationFrame(frame);
         previousTime = 0;
         if (!paused) frame = requestAnimationFrame(animate);
